@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="אבא — מונדיאל 🏆"/>
+<meta name="theme-color" content="#07070e"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="description" content="אבא — פעם אחת בחיים. אנגליה נגד ארגנטינה, חצי גמר מונדיאל 2026"/>
+<title>אבא — פעם אחת בחיים 🏆</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --gold:#f5c518;--gold2:#e8a800;--gold3:#ffd700;
+  --green:#00c853;--red:#e53935;
+  --eng-red:#CF1020;--arg-blue:#74ACDF;
+  --dark:#07070e;
+  --card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.07);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{
+  font-family:'Heebo',sans-serif;
+  background:var(--dark);
+  color:#fff;overflow-x:hidden;
+}
+
+/* ── CANVAS ── */
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7;}
+
+/* ── PROGRESS ── */
+#progress{
+  position:fixed;top:0;left:0;height:4px;z-index:1001;
+  background:linear-gradient(90deg,var(--arg-blue),var(--gold),var(--eng-red),var(--gold),var(--arg-blue));
+  background-size:300% 100%;
+  animation:progShimmer 3s linear infinite;
+  box-shadow:0 0 14px rgba(245,197,24,.9);
+  transition:width .1s ease;
+}
+@keyframes progShimmer{0%{background-position:0%}100%{background-position:300%}}
+
+/* ── NAV DOTS ── */
+.nav-dots{position:fixed;left:1.5rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.9rem;z-index:200;}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;transition:all .3s ease;}
+.nav-dot.active{background:var(--gold);box-shadow:0 0 12px rgba(245,197,24,.9);transform:scale(1.7);}
+
+/* ═══════════════════════════════════
+   FLAG BUNTING (PENNANT CHAIN)
+═══════════════════════════════════ */
+.bunting-wrap{
+  position:relative;width:100%;overflow:hidden;
+  padding:0;z-index:2;
+  /* the rope */
+  background:linear-gradient(180deg,transparent 24px,rgba(139,100,60,.6) 24px,rgba(139,100,60,.6) 27px,transparent 27px);
+}
+.bunting-track{
+  display:flex;align-items:flex-start;
+  width:max-content;
+  animation:buntingScroll 30s linear infinite;
+  padding-top:4px;
+}
+.bunting-wrap:hover .bunting-track{animation-play-state:paused;}
+@keyframes buntingScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.pennant{
+  width:44px;height:58px;margin:0 3px;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  flex-shrink:0;position:relative;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));
+  transition:transform .2s ease;
+  animation:pennantSway 3s ease-in-out infinite;
+}
+.pennant:nth-child(odd){animation-delay:.5s;}
+.pennant:nth-child(3n){animation-delay:1s;}
+@keyframes pennantSway{
+  0%,100%{transform:rotate(-4deg) translateY(0px);}
+  50%{transform:rotate(4deg) translateY(3px);}
+}
+
+/* Multi-stripe pennants for each country */
+/* Brazil */
+.p-bra{background:linear-gradient(180deg,#009c3b 0%,#009c3b 33%,#FFDF00 33%,#FFDF00 66%,#009c3b 66%);}
+/* France */
+.p-fra{background:linear-gradient(90deg,#002395 33%,#fff 33%,#fff 66%,#ED2939 66%);}
+/* Germany */
+.p-ger{background:linear-gradient(180deg,#000 33%,#D00 33%,#D00 66%,#FFCE00 66%);}
+/* Spain */
+.p-esp{background:linear-gradient(180deg,#AA151B 25%,#F1BF00 25%,#F1BF00 75%,#AA151B 75%);}
+/* Portugal */
+.p-por{background:linear-gradient(90deg,#006600 38%,#FF0000 38%);}
+/* England */
+.p-eng{background:#fff;position:relative;}
+.p-eng::before{content:'';position:absolute;top:0;left:42%;right:42%;bottom:0;background:#CF1020;}
+.p-eng::after{content:'';position:absolute;top:35%;left:0;right:0;height:28%;background:#CF1020;}
+/* Argentina */
+.p-arg{background:linear-gradient(180deg,#74ACDF 33%,#fff 33%,#fff 66%,#74ACDF 66%);}
+/* Italy */
+.p-ita{background:linear-gradient(90deg,#009246 33%,#fff 33%,#fff 66%,#CE2B37 66%);}
+/* Netherlands */
+.p-ned{background:linear-gradient(180deg,#AE1C28 33%,#fff 33%,#fff 66%,#21468B 66%);}
+/* USA */
+.p-usa{background:linear-gradient(180deg,#BF0A30 20%,#fff 20%,#fff 35%,#BF0A30 35%,#BF0A30 50%,#fff 50%,#fff 65%,#BF0A30 65%,#BF0A30 80%,#fff 80%);}
+/* Mexico */
+.p-mex{background:linear-gradient(90deg,#006847 33%,#fff 33%,#fff 66%,#CE1126 66%);}
+/* Japan */
+.p-jpn{background:radial-gradient(circle at 50% 45%,#BC002D 38%,#fff 38%);}
+/* Morocco */
+.p-mar{background:#C1272D;}
+/* Belgium */
+.p-bel{background:linear-gradient(90deg,#000 33%,#FAE042 33%,#FAE042 66%,#EF3340 66%);}
+/* Croatia */
+.p-cro{background:repeating-linear-gradient(45deg,#FF0000 0 5px,#fff 5px 10px);}
+/* Uruguay */
+.p-uru{background:linear-gradient(180deg,#fff 25%,#5EB6E4 25%,#5EB6E4 50%,#fff 50%,#fff 75%,#5EB6E4 75%);}
+/* Senegal */
+.p-sen{background:linear-gradient(90deg,#00853F 33%,#FDEF42 33%,#FDEF42 66%,#E31B23 66%);}
+/* Colombia */
+.p-col{background:linear-gradient(180deg,#FCD116 50%,#003087 50%,#003087 75%,#CE1126 75%);}
+/* Switzerland */
+.p-sui{background:#FF0000;}
+/* South Korea */
+.p-kor{background:#fff;}
+/* Canada */
+.p-can{background:linear-gradient(90deg,#FF0000 25%,#fff 25%,#fff 75%,#FF0000 75%);}
+/* Australia */
+.p-aus{background:linear-gradient(135deg,#003087 50%,#FF0000 50%);}
+/* Saudi */
+.p-ksa{background:#006C35;}
+/* Ecuador */
+.p-ecu{background:linear-gradient(180deg,#FFD100 33%,#003893 33%,#003893 66%,#EF3340 66%);}
+/* Poland */
+.p-pol{background:linear-gradient(180deg,#fff 50%,#DC143C 50%);}
+
+/* Country emoji labels under pennants */
+.pennant-label{
+  font-size:10px;text-align:center;margin-top:2px;
+  color:rgba(255,255,255,.5);line-height:1;
+  width:50px;
+}
+.pennant-col{display:flex;flex-direction:column;align-items:center;}
+
+/* ═══════════════════════════════════
+   HERO
+═══════════════════════════════════ */
+#hero{
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  overflow:hidden;z-index:1;padding:2rem;
+}
+
+/* Grass floor */
+.grass-floor{
+  position:absolute;bottom:0;left:0;right:0;height:35%;
+  background:linear-gradient(0deg,
+    rgba(0,80,20,.5) 0%,
+    rgba(0,100,30,.25) 40%,
+    transparent 100%
+  );
+}
+/* Pitch markings */
+.pitch-markings{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:90%;height:35%;pointer-events:none;
+}
+.pitch-line-h{position:absolute;bottom:50%;left:0;right:0;height:1px;background:rgba(255,255,255,.06);}
+.pitch-circle{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:200px;height:100px;
+  border:1px solid rgba(255,255,255,.05);
+  border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0;
+}
+.goal-box{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:100px;height:45px;
+  border:1px solid rgba(255,255,255,.04);border-bottom:none;
+}
+
+/* Stadium light beams */
+.light-beam{
+  position:absolute;width:2px;height:60%;
+  background:linear-gradient(180deg,rgba(255,240,150,.12),transparent);
+  transform-origin:top center;
+  animation:beamSway 6s ease-in-out infinite;
+}
+.light-beam:nth-child(1){top:0;left:15%;transform:rotate(15deg);}
+.light-beam:nth-child(2){top:0;left:25%;transform:rotate(8deg);animation-delay:1s;}
+.light-beam:nth-child(3){top:0;right:15%;transform:rotate(-15deg);animation-delay:.5s;}
+.light-beam:nth-child(4){top:0;right:25%;transform:rotate(-8deg);animation-delay:1.5s;}
+@keyframes beamSway{0%,100%{opacity:.4}50%{opacity:.9}}
+
+.hero-glow{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 25%,rgba(245,197,24,.1) 0%,transparent 65%),
+    radial-gradient(ellipse 40% 60% at 10% 80%,rgba(116,172,223,.08) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 60% at 90% 80%,rgba(207,16,32,.08) 0%,transparent 55%);
+  animation:heroPulse 5s ease-in-out infinite;
+}
+@keyframes heroPulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+.trophy-wrap{
+  font-size:5.5rem;margin-bottom:1.5rem;display:block;text-align:center;
+  animation:trophyBob 3.5s ease-in-out infinite;
+  filter:drop-shadow(0 0 30px rgba(245,197,24,.8));
+}
+@keyframes trophyBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-18px) rotate(4deg)}}
+
+.semi-badge{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:linear-gradient(135deg,#b71c1c,#e53935);
+  color:#fff;font-size:.82rem;font-weight:800;
+  letter-spacing:2.5px;text-transform:uppercase;
+  padding:.5rem 1.8rem;border-radius:50px;margin-bottom:2.2rem;
+  box-shadow:0 0 35px rgba(229,57,53,.55),0 4px 20px rgba(0,0,0,.4);
+  animation:badgePulse 3s ease-in-out infinite;
+}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 35px rgba(229,57,53,.55)}50%{box-shadow:0 0 70px rgba(229,57,53,.9)}}
+
+/* ── HERO FLAGS ── */
+.flags-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:2.5rem;margin-bottom:2.5rem;
+}
+.flag-wrap{display:flex;flex-direction:column;align-items:center;gap:.6rem;}
+.flag-name{font-size:.72rem;font-weight:800;letter-spacing:2.5px;color:rgba(255,255,255,.5);}
+
+/* England CSS flag */
+.css-flag-eng{
+  width:120px;height:78px;border-radius:10px;
+  background:#fff;position:relative;overflow:hidden;
+  box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.1);
+  animation:flagWave 3s ease-in-out infinite;
+  flex-shrink:0;
+}
+.css-flag-eng::before{content:'';position:absolute;top:50%;left:0;width:100%;height:26%;background:#CF1020;transform:translateY(-50%);}
+.css-flag-eng::after{content:'';position:absolute;left:50%;top:0;width:26%;height:100%;background:#CF1020;transform:translateX(-50%);}
+@keyframes flagWave{0%,100%{transform:skewY(0deg)}25%{transform:skewY(-1deg)}75%{transform:skewY(1deg)}}
+
+/* Argentina CSS flag */
+.css-flag-arg{
+  width:120px;height:78px;border-radius:10px;overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.1);
+  animation:flagWave 3s ease-in-out infinite;animation-delay:1.5s;
+  flex-shrink:0;
+}
+.arg-t,.arg-b{flex:1;background:#74ACDF;}
+.arg-m{flex:1;background:#fff;display:flex;align-items:center;justify-content:center;}
+.arg-sun-svg{width:22px;height:22px;}
+
+/* VS orb */
+.vs-orb{
+  display:flex;align-items:center;justify-content:center;
+  width:70px;height:70px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#000;font-size:1.4rem;font-weight:900;
+  box-shadow:0 0 50px rgba(245,197,24,.8),0 0 100px rgba(245,197,24,.3);
+  animation:vsPulse 2s ease-in-out infinite;flex-shrink:0;
+}
+@keyframes vsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+.hero-title{
+  font-size:clamp(3.5rem,10vw,9rem);
+  font-weight:900;line-height:.9;text-align:center;
+  background:linear-gradient(135deg,#fff 0%,var(--gold3) 45%,#fff 100%);
+  background-size:200%;-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+  animation:titleShimmer 4s ease infinite;
+  filter:drop-shadow(0 0 50px rgba(245,197,24,.2));
+  margin-bottom:1.5rem;
+}
+@keyframes titleShimmer{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
+
+.hero-sub{
+  font-size:clamp(1rem,2.5vw,1.45rem);
+  color:rgba(255,255,255,.6);text-align:center;
+  max-width:560px;line-height:1.75;margin-bottom:3rem;font-weight:300;
+}
+
+.scroll-hint{
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  color:rgba(255,255,255,.25);font-size:.7rem;letter-spacing:2px;
+  animation:scrollBounce 2s ease-in-out infinite;
+}
+.sa{width:22px;height:22px;border-right:2px solid rgba(255,255,255,.2);border-bottom:2px solid rgba(255,255,255,.2);transform:rotate(45deg);}
+@keyframes scrollBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+
+/* ═══════════════════════════════════
+   SECTIONS
+═══════════════════════════════════ */
+.section{position:relative;z-index:1;padding:8rem 2rem;max-width:1100px;margin:0 auto;}
+.full-div{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .85s ease,transform .85s cubic-bezier(.34,1.4,.64,1);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-l{opacity:0;transform:translateX(50px);transition:opacity .8s ease,transform .8s cubic-bezier(.34,1.4,.64,1);}
+.reveal-l.visible{opacity:1;transform:translateX(0);}
+.reveal-s{opacity:0;transform:scale(.9);transition:opacity .9s ease,transform .9s cubic-bezier(.34,1.56,.64,1);}
+.reveal-s.visible{opacity:1;transform:scale(1);}
+
+.s-tag{font-size:.7rem;letter-spacing:4px;color:var(--gold);font-weight:800;text-transform:uppercase;margin-bottom:.8rem;}
+.s-h{font-size:clamp(2.2rem,6vw,4.5rem);font-weight:900;line-height:1.05;margin-bottom:1.5rem;}
+.s-p{font-size:1.1rem;color:rgba(255,255,255,.6);line-height:1.9;max-width:700px;}
+.hl{color:var(--gold);font-weight:800;}
+.hl-g{color:var(--green);font-weight:800;}
+
+/* ── MATCH CARD ── */
+.match-card{
+  background:rgba(8,8,22,.92);
+  border:1px solid rgba(245,197,24,.18);
+  border-radius:28px;padding:3rem 2rem;
+  text-align:center;position:relative;overflow:hidden;
+  backdrop-filter:blur(20px);
+  box-shadow:0 40px 80px rgba(0,0,0,.6);
+}
+.match-card::before{
+  content:'';position:absolute;inset:0;
+  background:conic-gradient(transparent 0deg,rgba(245,197,24,.04) 90deg,transparent 180deg);
+  animation:rotate 12s linear infinite;
+}
+@keyframes rotate{100%{transform:rotate(360deg)}}
+.match-card::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(245,197,24,.06),transparent 70%),
+    radial-gradient(ellipse 40% 60% at 10% 100%,rgba(116,172,223,.05),transparent 60%),
+    radial-gradient(ellipse 40% 60% at 90% 100%,rgba(207,16,32,.05),transparent 60%);
+  pointer-events:none;
+}
+
+.match-teams{display:flex;align-items:center;justify-content:center;gap:3rem;flex-wrap:wrap;margin-bottom:2.5rem;position:relative;z-index:1;}
+.m-team{display:flex;flex-direction:column;align-items:center;gap:.8rem;}
+
+/* Match flags (smaller) */
+.mf-eng{
+  width:88px;height:58px;border-radius:6px;background:#fff;
+  position:relative;overflow:hidden;
+  box-shadow:0 6px 25px rgba(207,16,32,.45),0 0 0 1px rgba(255,255,255,.1);
+}
+.mf-eng::before{content:'';position:absolute;top:50%;left:0;width:100%;height:25%;background:#CF1020;transform:translateY(-50%);}
+.mf-eng::after{content:'';position:absolute;left:50%;top:0;width:25%;height:100%;background:#CF1020;transform:translateX(-50%);}
+.mf-arg{
+  width:88px;height:58px;border-radius:6px;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 6px 25px rgba(116,172,223,.45),0 0 0 1px rgba(255,255,255,.1);
+}
+.mfa-t,.mfa-b{flex:1;background:#74ACDF;}
+.mfa-m{flex:1;background:#fff;display:flex;align-items:center;justify-content:center;}
+.mfa-s{width:14px;height:14px;border-radius:50%;background:#f6b40e;box-shadow:0 0 0 3px rgba(246,180,14,.3);}
+
+.m-name{font-size:1rem;font-weight:900;letter-spacing:2px;}
+.match-vs{font-size:4rem;font-weight:900;color:var(--gold);text-shadow:0 0 40px rgba(245,197,24,.7);animation:vsPulse 2s ease-in-out infinite;}
+
+.match-info-row{
+  display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;
+  border-top:1px solid rgba(255,255,255,.06);padding-top:1.8rem;position:relative;z-index:1;
+}
+.mii{text-align:center;}
+.mii-l{font-size:.62rem;letter-spacing:2px;color:rgba(255,255,255,.28);text-transform:uppercase;margin-bottom:.3rem;}
+.mii-v{font-size:1rem;font-weight:700;}
+
+/* ── COST GRID ── */
+.cost-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3rem;}
+.cost-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:22px;padding:2rem;position:relative;overflow:hidden;
+  backdrop-filter:blur(12px);
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);
+}
+.cost-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(245,197,24,.06),transparent 60%);border-radius:22px;}
+.cost-card:hover{border-color:rgba(245,197,24,.35);transform:translateY(-7px) scale(1.015);box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px rgba(245,197,24,.12);}
+.c-icon{font-size:2.5rem;margin-bottom:1rem;}
+.c-tag{font-size:.63rem;letter-spacing:2px;color:rgba(255,255,255,.3);text-transform:uppercase;margin-bottom:.4rem;}
+.c-price{font-size:2.4rem;font-weight:900;color:var(--gold);margin-bottom:.5rem;}
+.c-desc{font-size:.88rem;color:rgba(255,255,255,.5);line-height:1.65;}
+.c-badge{display:inline-block;margin-top:.9rem;background:rgba(0,200,83,.12);color:var(--green);border:1px solid rgba(0,200,83,.25);font-size:.7rem;font-weight:700;padding:.25rem .8rem;border-radius:50px;}
+
+.total-banner{
+  margin-top:2.5rem;
+  background:linear-gradient(135deg,rgba(245,197,24,.07),rgba(245,197,24,.02));
+  border:1px solid rgba(245,197,24,.2);
+  border-radius:22px;padding:2rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+}
+.t-label{font-size:1rem;color:rgba(255,255,255,.55);}
+.t-note{font-size:.8rem;color:rgba(255,255,255,.22);margin-top:.2rem;}
+.t-num{font-size:2.8rem;font-weight:900;background:linear-gradient(135deg,var(--gold),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.t-per{text-align:left;font-size:.85rem;color:var(--green);margin-top:.2rem;}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;margin-top:3rem;}
+.timeline::before{content:'';position:absolute;right:17px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,transparent,var(--gold),var(--gold),transparent);opacity:.3;}
+.tl-item{position:relative;padding-right:55px;margin-bottom:3rem;}
+.tl-dot{position:absolute;right:9px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(245,197,24,.15),0 0 20px rgba(245,197,24,.5);animation:dotPulse 2.5s ease-in-out infinite;}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 4px rgba(245,197,24,.15),0 0 20px rgba(245,197,24,.5)}50%{box-shadow:0 0 0 8px rgba(245,197,24,.08),0 0 40px rgba(245,197,24,.8)}}
+.tl-title{font-size:1.15rem;font-weight:800;margin-bottom:.4rem;}
+.tl-body{font-size:.95rem;color:rgba(255,255,255,.5);line-height:1.7;}
+
+/* ── BIG QUOTE ── */
+.big-quote{
+  font-size:clamp(1.5rem,4vw,2.8rem);font-weight:700;line-height:1.45;
+  padding:2.5rem 3rem;position:relative;
+}
+.big-quote::before{content:'"';position:absolute;top:-.5rem;right:1rem;font-size:10rem;color:var(--gold);opacity:.07;font-family:serif;line-height:1;}
+
+/* ═══════════════════════════════════
+   DECISION
+═══════════════════════════════════ */
+#decision{
+  position:relative;z-index:10;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:5rem 2rem;overflow:hidden;
+}
+.d-glow{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(245,197,24,.07),transparent 70%);}
+.d-box{
+  background:rgba(255,255,255,.025);
+  border:1px solid rgba(245,197,24,.14);
+  border-radius:32px;padding:4rem 3rem;
+  max-width:700px;width:100%;
+  backdrop-filter:blur(25px);position:relative;overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+}
+.d-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.d-title{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.8rem;text-align:center;}
+.d-sub{font-size:1.05rem;color:rgba(255,255,255,.45);text-align:center;line-height:1.7;margin-bottom:2.5rem;}
+
+/* Mini flags in decision box */
+.d-flags{display:flex;justify-content:center;gap:1.5rem;margin-bottom:2.5rem;align-items:center;}
+.df-e{width:55px;height:36px;border-radius:5px;background:#fff;position:relative;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.4);}
+.df-e::before{content:'';position:absolute;top:50%;left:0;width:100%;height:26%;background:#CF1020;transform:translateY(-50%);}
+.df-e::after{content:'';position:absolute;left:50%;top:0;width:26%;height:100%;background:#CF1020;transform:translateX(-50%);}
+.df-a{width:55px;height:36px;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 15px rgba(0,0,0,.4);}
+.df-at,.df-ab{flex:1;background:#74ACDF;}
+.df-am{flex:1;background:#fff;display:flex;align-items:center;justify-content:center;}
+.df-as{width:10px;height:10px;border-radius:50%;background:#f6b40e;}
+.d-vs{color:var(--gold);font-weight:900;font-size:1.2rem;}
+
+.btn-row{display:flex;align-items:center;justify-content:center;gap:1.5rem;flex-wrap:wrap;position:relative;}
+.btn-yes{
+  background:linear-gradient(135deg,#00c853,#00962a);color:#fff;border:none;
+  padding:1.3rem 3.5rem;font-size:1.4rem;font-weight:900;font-family:'Heebo',sans-serif;
+  border-radius:50px;cursor:pointer;
+  box-shadow:0 10px 40px rgba(0,200,83,.35);
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);letter-spacing:1px;
+}
+.btn-yes:hover{transform:scale(1.09);box-shadow:0 18px 60px rgba(0,200,83,.55);}
+.btn-yes:active{transform:scale(.97);}
+
+.btn-plane{
+  background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;border:none;
+  padding:1rem 2.5rem;font-size:1.1rem;font-weight:700;font-family:'Heebo',sans-serif;
+  border-radius:50px;cursor:pointer;
+  box-shadow:0 8px 30px rgba(21,101,192,.4);
+  transition:all .3s ease;
+}
+.btn-plane:hover{transform:scale(1.07);box-shadow:0 15px 50px rgba(21,101,192,.6);}
+
+.btn-no{
+  background:rgba(229,57,53,.08);color:rgba(229,57,53,.5);
+  border:1px solid rgba(229,57,53,.15);
+  padding:.9rem 2rem;font-size:1rem;font-weight:600;
+  font-family:'Heebo',sans-serif;border-radius:50px;cursor:pointer;
+  transition:left .15s ease,top .15s ease;
+  position:fixed;white-space:nowrap;z-index:9999;
+}
+
+.yes-result{display:none;margin-top:2.5rem;text-align:center;animation:resultPop .8s cubic-bezier(.34,1.56,.64,1);}
+.yes-result.show{display:block;}
+@keyframes resultPop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.yes-emoji{font-size:5rem;margin-bottom:.5rem;display:block;}
+.yes-msg{font-size:1.8rem;font-weight:900;color:var(--gold);margin-bottom:.4rem;}
+.yes-sub{font-size:1rem;color:rgba(255,255,255,.5);}
+
+/* ── PLANE ANIMATION ── */
+.plane-anim{
+  position:fixed;z-index:9998;font-size:3rem;pointer-events:none;
+  animation:planeFly 2.5s cubic-bezier(.25,.46,.45,.94) forwards;
+}
+@keyframes planeFly{
+  0%{opacity:1;transform:translate(0,0) scale(1) rotate(-20deg);}
+  50%{opacity:1;transform:translate(-40vw,-35vh) scale(1.8) rotate(-30deg);}
+  80%{opacity:.8;transform:translate(-60vw,-55vh) scale(2.2) rotate(-25deg);}
+  100%{opacity:0;transform:translate(-90vw,-90vh) scale(.3) rotate(-10deg);}
+}
+
+/* ── THANK YOU OVERLAY ── */
+.ty-overlay{
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .5s ease;
+}
+.ty-overlay.show{opacity:1;pointer-events:all;}
+.ty-card{
+  background:linear-gradient(135deg,rgba(15,15,35,.98),rgba(8,8,20,.98));
+  border:1px solid rgba(245,197,24,.25);border-radius:32px;
+  padding:4rem 3rem;max-width:520px;width:90%;text-align:center;
+  position:relative;overflow:hidden;
+  transform:scale(.7);transition:transform .5s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 50px 100px rgba(0,0,0,.8);
+}
+.ty-overlay.show .ty-card{transform:scale(1);}
+.ty-card::before{content:'';position:absolute;inset:0;background:conic-gradient(transparent 0deg,rgba(245,197,24,.05) 90deg,transparent 180deg);animation:rotate 6s linear infinite;}
+.ty-emoji{font-size:5rem;margin-bottom:1rem;display:block;animation:trophyBob 3s ease-in-out infinite;}
+.ty-title{font-size:2.3rem;font-weight:900;background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.8rem;position:relative;}
+.ty-text{font-size:1.05rem;color:rgba(255,255,255,.6);line-height:1.75;position:relative;}
+.ty-close{
+  margin-top:2rem;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#000;border:none;padding:.9rem 2.5rem;font-size:1rem;font-weight:800;
+  font-family:'Heebo',sans-serif;border-radius:50px;cursor:pointer;transition:all .3s ease;position:relative;
+}
+.ty-close:hover{transform:scale(1.06);}
+
+/* ── FW sparks ── */
+.firework-host{position:fixed;inset:0;z-index:9997;pointer-events:none;}
+.fw-sp{position:absolute;width:5px;height:5px;border-radius:50%;animation:fwFly .9s ease-out forwards;}
+@keyframes fwFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+.big-cp{position:fixed;pointer-events:none;z-index:9996;animation:bigCF ease-in forwards;}
+@keyframes bigCF{0%{opacity:1;transform:translateY(var(--sy)) rotate(0deg);}100%{opacity:0;transform:translateY(110vh) rotate(var(--rot));}}
+
+/* ══ MOBILE / TABLET ══ */
+@media(max-width:768px){
+  .nav-dots{display:none;}
+
+  /* Bunting smaller on mobile */
+  .pennant{width:32px;height:42px;margin:0 2px;}
+  .pennant-label{font-size:8px;width:36px;}
+  .bunting-wrap{background:linear-gradient(180deg,transparent 18px,rgba(139,100,60,.5) 18px,rgba(139,100,60,.5) 20px,transparent 20px);}
+
+  /* Hero */
+  #hero{padding:1.5rem 1.2rem;min-height:100dvh;justify-content:flex-start;padding-top:clamp(4rem,12vh,6rem);}
+  .trophy-wrap{font-size:4rem;margin-bottom:1rem;}
+  .semi-badge{font-size:.7rem;letter-spacing:1.5px;padding:.4rem 1.2rem;margin-bottom:1.5rem;}
+  .flags-row{gap:1.5rem;margin-bottom:1.8rem;}
+  .css-flag-eng,.css-flag-arg{width:85px;height:56px;border-radius:7px;}
+  .vs-orb{width:52px;height:52px;font-size:1.1rem;}
+  .hero-title{font-size:clamp(3rem,14vw,5rem);margin-bottom:1.2rem;}
+  .hero-sub{font-size:1rem;margin-bottom:2rem;padding:0 .5rem;}
+
+  /* Sections */
+  .section{padding:4rem 1.2rem;}
+  .s-h{font-size:clamp(1.8rem,7vw,3rem);}
+  .s-p{font-size:1rem;}
+
+  /* Timeline */
+  .timeline::before{right:13px;}
+  .tl-item{padding-right:40px;margin-bottom:2rem;}
+  .tl-dot{right:5px;width:15px;height:15px;}
+  .tl-title{font-size:1rem;}
+  .tl-body{font-size:.88rem;}
+
+  /* Match card */
+  .match-card{padding:2rem 1.2rem;border-radius:20px;}
+  .match-teams{gap:1rem;}
+  .match-vs{font-size:2.8rem;}
+  .mf-eng,.mf-arg{width:70px;height:46px;}
+  .m-name{font-size:.85rem;letter-spacing:1px;}
+  .match-info-row{gap:1.2rem;}
+  .mii-v{font-size:.9rem;}
+
+  /* Cost grid — 1 column on phone */
+  .cost-grid{grid-template-columns:1fr;gap:1rem;}
+  .cost-card{padding:1.5rem;border-radius:18px;}
+  .c-price{font-size:2rem;}
+  .c-desc{font-size:.85rem;}
+
+  /* Total banner */
+  .total-banner{flex-direction:column;gap:.8rem;padding:1.5rem;text-align:center;}
+  .t-num{font-size:2.2rem;}
+  .t-per{text-align:center;}
+
+  /* Big quote */
+  .big-quote{font-size:clamp(1.2rem,4.5vw,1.8rem);padding:1.5rem 1.2rem;}
+
+  /* Decision */
+  #decision{min-height:100dvh;padding:3rem 1.2rem;}
+  .d-box{padding:2.5rem 1.5rem;border-radius:24px;}
+  .d-title{font-size:clamp(1.8rem,7vw,2.5rem);}
+  .d-sub{font-size:.95rem;margin-bottom:2rem;}
+  .btn-row{gap:1rem;flex-direction:column;align-items:stretch;}
+  .btn-yes{padding:1.2rem 2rem;font-size:1.3rem;width:100%;}
+  .btn-plane{padding:1rem 2rem;font-size:1rem;width:100%;}
+
+  /* Thank you overlay */
+  .ty-card{padding:2.5rem 1.8rem;border-radius:24px;}
+  .ty-emoji{font-size:3.5rem;}
+  .ty-title{font-size:1.8rem;}
+  .ty-text{font-size:.95rem;}
+
+  /* Yes result */
+  .yes-emoji{font-size:3.5rem;}
+  .yes-msg{font-size:1.4rem;}
+
+  /* Plane animation mobile */
+  .plane-anim{font-size:2rem;}
+}
+
+/* Very small phones */
+@media(max-width:375px){
+  .hero-title{font-size:clamp(2.6rem,12vw,4rem);}
+  .flags-row{gap:1rem;}
+  .css-flag-eng,.css-flag-arg{width:70px;height:46px;}
+  .vs-orb{width:44px;height:44px;font-size:1rem;}
+}
+
+/* Landscape mobile */
+@media(max-width:768px) and (orientation:landscape){
+  #hero{min-height:100dvh;padding-top:2rem;}
+  .trophy-wrap{font-size:3rem;margin-bottom:.8rem;}
+  .hero-title{font-size:clamp(2.5rem,8vw,4rem);}
+  .flags-row{margin-bottom:1rem;}
+  .semi-badge{margin-bottom:1rem;}
+}
+
+/* Touch improvements */
+@media(hover:none){
+  .btn-yes:hover{transform:none;box-shadow:0 10px 40px rgba(0,200,83,.35);}
+  .btn-plane:hover{transform:none;}
+  .cost-card:hover{transform:none;box-shadow:none;border-color:var(--border);}
+  .btn-yes:active{transform:scale(.96);}
+  .btn-plane:active{transform:scale(.96);}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div id="progress"></div>
+<nav class="nav-dots">
+  <div class="nav-dot active" onclick="scrollTo({top:0,behavior:'smooth'})"></div>
+  <div class="nav-dot" onclick="si('why')"></div>
+  <div class="nav-dot" onclick="si('match')"></div>
+  <div class="nav-dot" onclick="si('costs')"></div>
+  <div class="nav-dot" onclick="si('memories')"></div>
+  <div class="nav-dot" onclick="si('decision')"></div>
+</nav>
+<div class="firework-host" id="fwHost"></div>
+
+<!-- ── THANK YOU ── -->
+<div class="ty-overlay" id="tyOverlay">
+  <div class="ty-card">
+    <span class="ty-emoji">✈️</span>
+    <div class="ty-title">הטיסה שלנו מחכה!</div>
+    <p class="ty-text">תודה שהזמנת — Atlanta כאן אנחנו באים! 🏆<br/>אנגליה נגד ארגנטינה — ביחד, אבא. 🔥</p>
+    <button class="ty-close" onclick="closeTY()">מעולה! ✓</button>
+  </div>
+</div>
+
+<!-- ═════════════════ BUNTING #1 ═════════════════ -->
+<div class="bunting-wrap" style="position:relative;z-index:2;">
+  <div class="bunting-track" id="bunting1"></div>
+</div>
+
+<!-- ═════════════════ HERO ═════════════════ -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="grass-floor"></div>
+  <div class="pitch-markings">
+    <div class="pitch-line-h"></div>
+    <div class="pitch-circle"></div>
+    <div class="goal-box"></div>
+  </div>
+  <div class="light-beam"></div><div class="light-beam"></div>
+  <div class="light-beam"></div><div class="light-beam"></div>
+
+  <span class="trophy-wrap">🏆</span>
+  <div class="semi-badge">⚽&nbsp; חצי גמר · FIFA World Cup 2026 · Atlanta, USA &nbsp;⚽</div>
+
+  <div class="flags-row">
+    <div class="flag-wrap">
+      <div class="css-flag-eng"></div>
+      <div class="flag-name">ENGLAND</div>
+    </div>
+    <div class="vs-orb">VS</div>
+    <div class="flag-wrap">
+      <div class="css-flag-arg">
+        <div class="arg-t"></div>
+        <div class="arg-m">
+          <svg class="arg-sun-svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="22" fill="#F6B40E"/>
+            <g stroke="#F6B40E" stroke-width="7" stroke-linecap="round">
+              <line x1="50" y1="5" x2="50" y2="20"/>
+              <line x1="50" y1="80" x2="50" y2="95"/>
+              <line x1="5" y1="50" x2="20" y2="50"/>
+              <line x1="80" y1="50" x2="95" y2="50"/>
+              <line x1="18" y1="18" x2="29" y2="29"/>
+              <line x1="71" y1="71" x2="82" y2="82"/>
+              <line x1="82" y1="18" x2="71" y2="29"/>
+              <line x1="29" y1="71" x2="18" y2="82"/>
+            </g>
+          </svg>
+        </div>
+        <div class="arg-b"></div>
+      </div>
+      <div class="flag-name">ARGENTINA</div>
+    </div>
+  </div>
+
+  <h1 class="hero-title">אבא,<br/>פעם אחת<br/>בחיים.</h1>
+  <p class="hero-sub">
+    אנגליה מול ארגנטינה — חצי גמר מונדיאל ב-Atlanta.<br/>
+    זה לא רק משחק. זה <strong>הסיפור שתספר שנים.</strong>
+  </p>
+  <div class="scroll-hint"><span>גלול וגלה</span><div class="sa"></div></div>
+</section>
+
+<!-- ═════════════════ BUNTING #2 ═════════════════ -->
+<div class="bunting-wrap" style="position:relative;z-index:2;">
+  <div class="bunting-track" id="bunting2" style="animation-direction:reverse;animation-duration:25s;"></div>
+</div>
+
+<div class="full-div"></div>
+
+<!-- ═════════════════ WHY ═════════════════ -->
+<div class="section" id="why">
+  <div class="s-tag reveal">הסיבה האמיתית</div>
+  <h2 class="s-h reveal">יש ימים שחוזרים אליהם<br/><span class="hl">כל החיים.</span></h2>
+  <p class="s-p reveal">
+    אני לא מבקש טיול. אני מבקש שנעמוד ביחד, אני ואתה,
+    ב-Atlanta — כשאנגליה וארגנטינה משחקות חצי גמר מונדיאל.
+    המשחק הזה <span class="hl">לא קורה שוב.</span> ומונדיאל בארהב — לא יחזור בדור הקרוב.
+  </p>
+  <div class="timeline">
+    <div class="tl-item reveal-l">
+      <div class="tl-dot"></div>
+      <div class="tl-title">הזדמנות שלא חוזרת</div>
+      <div class="tl-body">מונדיאל בארהב — פעם ב-36 שנה. חצי גמר אנגליה-ארגנטינה — אולי אף פעם שוב. זה עכשיו.</div>
+    </div>
+    <div class="tl-item reveal-l" style="transition-delay:.1s">
+      <div class="tl-dot"></div>
+      <div class="tl-title">הכל כבר מוכן</div>
+      <div class="tl-body">טיסות Etihad, מלון 5 כוכבים בלב Atlanta, כרטיסים ל-Section 318. הכל בדקתי. מה שנותר — רק לומר כן.</div>
+    </div>
+    <div class="tl-item reveal-l" style="transition-delay:.2s">
+      <div class="tl-dot"></div>
+      <div class="tl-title">אבא ובן — ביחד</div>
+      <div class="tl-body">כמה פעמים בחיים יש הרגע הזה? לצעוק ביחד, לחגוג ביחד — באיצטדיון, חצי גמר מונדיאל.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════════ BUNTING #3 ═════════════════ -->
+<div class="bunting-wrap" style="position:relative;z-index:2;">
+  <div class="bunting-track" id="bunting3" style="animation-duration:35s;"></div>
+</div>
+
+<div class="full-div"></div>
+
+<!-- ═════════════════ MATCH ═════════════════ -->
+<div class="section" id="match">
+  <div class="s-tag reveal">המשחק</div>
+  <h2 class="s-h reveal">המשחק הכי גדול<br/><span class="hl">בטורניר.</span></h2>
+  <div class="match-card reveal-s" style="margin-top:2.5rem;">
+    <div class="match-teams">
+      <div class="m-team">
+        <div class="mf-eng"></div>
+        <div class="m-name">ENGLAND</div>
+      </div>
+      <div class="match-vs">VS</div>
+      <div class="m-team">
+        <div class="mf-arg">
+          <div class="mfa-t"></div>
+          <div class="mfa-m"><div class="mfa-s"></div></div>
+          <div class="mfa-b"></div>
+        </div>
+        <div class="m-name">ARGENTINA</div>
+      </div>
+    </div>
+    <div class="match-info-row">
+      <div class="mii"><div class="mii-l">שלב</div><div class="mii-v">🏆 חצי גמר</div></div>
+      <div class="mii"><div class="mii-l">עיר</div><div class="mii-v">📍 Atlanta, GA</div></div>
+      <div class="mii"><div class="mii-l">ישיבה</div><div class="mii-v">Section 318 · Row 18</div></div>
+      <div class="mii"><div class="mii-l">כרטיסים</div><div class="mii-v">2 מושבים יחד ✓</div></div>
+    </div>
+  </div>
+  <div class="big-quote reveal" style="margin-top:3.5rem;">
+    "יד אלוהים" — 1986. "שלושה אריות" — 1966.<br/>
+    <span class="hl">Atlanta 2026 — אנחנו שם.</span>
+  </div>
+</div>
+
+<!-- ═════════════════ BUNTING #4 ═════════════════ -->
+<div class="bunting-wrap" style="position:relative;z-index:2;">
+  <div class="bunting-track" id="bunting4" style="animation-direction:reverse;animation-duration:28s;"></div>
+</div>
+<div class="full-div"></div>
+
+<!-- ═════════════════ COSTS ═════════════════ -->
+<div class="section" id="costs">
+  <div class="s-tag reveal">הסכומים — הכל שקוף</div>
+  <h2 class="s-h reveal">בדקתי הכל<br/><span class="hl">עד השקל האחרון.</span></h2>
+  <p class="s-p reveal">לא אמרתי לך "בוא נטוס" בלי לחפש. כאן הכל בפירוט — וזה <span style="color:var(--green);font-weight:800;">זול בטירוף</span> לחצי גמר מונדיאל.</p>
+  <div class="cost-grid">
+    <div class="cost-card reveal" style="transition-delay:.0s">
+      <div class="c-icon">✈️</div>
+      <div class="c-tag">טיסות הלוך ושוב לזוג</div>
+      <div class="c-price">$2,664</div>
+      <div class="c-desc">Etihad Airways<br/>TLV ← → ATL (עצירה ב-Abu Dhabi)<br/>22 שעות 35 דקות · כולל כבודה</div>
+      <div class="c-badge">✓ מצאתי בעצמי</div>
+    </div>
+    <div class="cost-card reveal" style="transition-delay:.12s">
+      <div class="c-icon">🏨</div>
+      <div class="c-tag">מלון 5 כוכבים</div>
+      <div class="c-price">₪2,421</div>
+      <div class="c-desc">InterContinental Buckhead Atlanta<br/>⭐⭐⭐⭐⭐ · דירוג 4.4 · (3.2K ביקורות)<br/>הלב של Atlanta — חדרים מהממים</div>
+      <div class="c-badge">✓ המלון הכי טוב ב-Atlanta</div>
+    </div>
+    <div class="cost-card reveal" style="transition-delay:.24s">
+      <div class="c-icon">🎫</div>
+      <div class="c-tag">2 כרטיסים למשחק</div>
+      <div class="c-price">₪8,890</div>
+      <div class="c-desc">Section 318 · Row 18<br/>₪8,890 לזוג כרטיסים יחד ✓<br/>ראייה פנורמית מלאה של המגרש</div>
+      <div class="c-badge">🔥 Amazing Rating 8.6</div>
+    </div>
+  </div>
+  <div class="total-banner reveal" style="transition-delay:.35s">
+    <div>
+      <div class="t-label">סה"כ לשניים — הכל כלול</div>
+      <div class="t-note">טיסות + מלון + 2 כרטיסים לחצי גמר</div>
+    </div>
+    <div>
+      <div class="t-num">$6,434 בלבד!</div>
+      <div class="t-per">הכל כולל — לחצי גמר מונדיאל!</div>
+    </div>
+  </div>
+  <p class="s-p reveal" style="font-size:1rem;margin-top:2rem;transition-delay:.45s">
+    💡 חצי גמר מונדיאל 2022 עלה פי 3–4 מזה. זה <span class="hl-g">המחיר הכי טוב שתראה לחצי גמר</span> ב-20 שנה.
+  </p>
+</div>
+
+<!-- ═════════════════ BUNTING #5 ═════════════════ -->
+<div class="bunting-wrap" style="position:relative;z-index:2;">
+  <div class="bunting-track" id="bunting5" style="animation-duration:22s;"></div>
+</div>
+<div class="full-div"></div>
+
+<!-- ═════════════════ MEMORIES ═════════════════ -->
+<div class="section" id="memories">
+  <div class="s-tag reveal">הדבר האמיתי</div>
+  <h2 class="s-h reveal">כסף חוזר.<br/><span class="hl">רגעים — לא.</span></h2>
+  <div class="big-quote reveal">
+    יש ימים שמדברים עליהם שנים אחר כך. ביחד. עם חיוך.<br/>
+    <span class="hl">"הייתי שם עם הבן שלי."</span>
+  </div>
+  <div class="cost-grid" style="margin-top:3rem;">
+    <div class="cost-card reveal" style="transition-delay:.0s">
+      <div class="c-icon">🤝</div>
+      <div style="font-size:1.05rem;font-weight:800;margin-bottom:.6rem;">אנחנו, ביחד</div>
+      <div class="c-desc" style="font-size:1rem;line-height:1.8;">כמה פעמים בחיים יש הרגע הזה? לעמוד, לצעוק, לחיות — חצי גמר מונדיאל. אני ואתה.</div>
+    </div>
+    <div class="cost-card reveal" style="transition-delay:.12s">
+      <div class="c-icon">📸</div>
+      <div style="font-size:1.05rem;font-weight:800;margin-bottom:.6rem;">הסיפור לכל החיים</div>
+      <div class="c-desc" style="font-size:1rem;line-height:1.8;">"הייתי בחצי גמר 2026 עם הבן שלי" — זה משפט שאתה אומר ואנשים עוצרים לשמוע.</div>
+    </div>
+    <div class="cost-card reveal" style="transition-delay:.24s">
+      <div class="c-icon">⏰</div>
+      <div style="font-size:1.05rem;font-weight:800;margin-bottom:.6rem;">הזמן לא מחכה</div>
+      <div class="c-desc" style="font-size:1rem;line-height:1.8;">עוד 4 שנים מונדיאל אחר. אולי יותר. ובטח לא חצי גמר כזה. ה-window הזה — הוא עכשיו.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════════ BUNTING #6 ═════════════════ -->
+<div class="bunting-wrap" style="position:relative;z-index:2;">
+  <div class="bunting-track" id="bunting6" style="animation-direction:reverse;animation-duration:32s;"></div>
+</div>
+<div class="full-div"></div>
+
+<!-- ═════════════════ DECISION ═════════════════ -->
+<section id="decision">
+  <div class="d-glow"></div>
+  <div style="text-align:center;margin-bottom:2.5rem;position:relative;z-index:1;">
+    <div class="s-tag" style="text-align:center;">הרגע האמיתי</div>
+    <h2 style="font-size:clamp(2.2rem,6vw,4rem);font-weight:900;margin-top:.5rem;">
+      אז מה אומרים, <span class="hl">אבא? 🏆</span>
+    </h2>
+  </div>
+  <div class="d-box">
+    <div class="d-title">טסים למונדיאל?</div>
+    <p class="d-sub">אנגליה נגד ארגנטינה · חצי גמר · Atlanta 2026<br/>פעם אחת בחיים — לא מחמיצים.</p>
+    <div class="d-flags">
+      <div class="df-e"></div>
+      <div class="d-vs">VS</div>
+      <div class="df-a">
+        <div class="df-at"></div>
+        <div class="df-am"><div class="df-as"></div></div>
+        <div class="df-ab"></div>
+      </div>
+    </div>
+    <div class="btn-row" id="btnRow">
+      <button class="btn-yes" id="btnYes" onclick="handleYes()">✈️ כן! טסים!</button>
+      <button class="btn-plane" id="btnPlane" onclick="handlePlane(event)">🛫 הזמן טיסה!</button>
+    </div>
+    <div class="yes-result" id="yesResult">
+      <span class="yes-emoji">🎉⚽🏆🏴󠁧󠁢󠁥󠁮󠁧󠁿🇦🇷</span>
+      <div class="yes-msg">ידעתי שתגיד כן!</div>
+      <div class="yes-sub">אוהב אותך אבא — זה יהיה הטיול הכי טוב שלנו ביחד! ✈️🏆</div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ══ PENNANT DATA ══ */
+const pennants=[
+  {cls:'p-bra',label:'🇧🇷 BRA'},{cls:'p-fra',label:'🇫🇷 FRA'},{cls:'p-ger',label:'🇩🇪 GER'},
+  {cls:'p-esp',label:'🇪🇸 ESP'},{cls:'p-por',label:'🇵🇹 POR'},{cls:'p-eng',label:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 ENG'},
+  {cls:'p-arg',label:'🇦🇷 ARG'},{cls:'p-ita',label:'🇮🇹 ITA'},{cls:'p-ned',label:'🇳🇱 NED'},
+  {cls:'p-usa',label:'🇺🇸 USA'},{cls:'p-mex',label:'🇲🇽 MEX'},{cls:'p-jpn',label:'🇯🇵 JPN'},
+  {cls:'p-mar',label:'🇲🇦 MAR'},{cls:'p-bel',label:'🇧🇪 BEL'},{cls:'p-cro',label:'🇭🇷 CRO'},
+  {cls:'p-uru',label:'🇺🇾 URU'},{cls:'p-sen',label:'🇸🇳 SEN'},{cls:'p-col',label:'🇨🇴 COL'},
+  {cls:'p-sui',label:'🇨🇭 SUI'},{cls:'p-kor',label:'🇰🇷 KOR'},{cls:'p-can',label:'🇨🇦 CAN'},
+  {cls:'p-aus',label:'🇦🇺 AUS'},{cls:'p-ksa',label:'🇸🇦 KSA'},{cls:'p-ecu',label:'🇪🇨 ECU'},
+  {cls:'p-pol',label:'🇵🇱 POL'},{cls:'p-bra',label:'🇧🇷 BRA'},{cls:'p-fra',label:'🇫🇷 FRA'},
+  {cls:'p-ger',label:'🇩🇪 GER'},{cls:'p-esp',label:'🇪🇸 ESP'},{cls:'p-arg',label:'🇦🇷 ARG'},
+  {cls:'p-eng',label:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 ENG'},{cls:'p-usa',label:'🇺🇸 USA'},{cls:'p-mar',label:'🇲🇦 MAR'},
+];
+
+function buildBunting(id){
+  const track=document.getElementById(id);
+  if(!track)return;
+  // Double for seamless loop
+  [...pennants,...pennants].forEach(p=>{
+    const col=document.createElement('div');
+    col.className='pennant-col';
+    const pen=document.createElement('div');
+    pen.className='pennant '+p.cls;
+    const lbl=document.createElement('div');
+    lbl.className='pennant-label';
+    lbl.textContent=p.label;
+    col.appendChild(pen);
+    col.appendChild(lbl);
+    track.appendChild(col);
+  });
+}
+['bunting1','bunting2','bunting3','bunting4','bunting5','bunting6'].forEach(buildBunting);
+
+/* ══ CANVAS BACKGROUND ══ */
+(function(){
+  const c=document.getElementById('bgCanvas');
+  const ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  const cols=['rgba(245,197,24,','rgba(116,172,223,','rgba(207,16,32,','rgba(0,200,83,','rgba(255,255,255,'];
+  for(let i=0;i<90;i++)pts.push({x:Math.random()*1920,y:Math.random()*1080,vx:(Math.random()-.5)*.25,vy:-(Math.random()*.35+.05),r:Math.random()*2+.3,col:cols[Math.floor(Math.random()*cols.length)],life:Math.random()*200+50});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.life--;
+      if(p.life<0||p.y<-5){p.y=H+5;p.x=Math.random()*W;p.life=Math.random()*200+80;}
+      const a=Math.min(1,p.life/30)*.5;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.col+a+')';ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══ SCROLL REVEAL ══ */
+const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.12});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-s').forEach(el=>obs.observe(el));
+
+/* ══ PROGRESS + NAV ══ */
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement;
+  document.getElementById('progress').style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';
+  const secs=['hero','why','match','costs','memories','decision'];
+  const dots=document.querySelectorAll('.nav-dot');
+  secs.forEach((id,i)=>{
+    const el=document.getElementById(id);if(!el)return;
+    const r=el.getBoundingClientRect();
+    if(r.top<=window.innerHeight*.5&&r.bottom>window.innerHeight*.5){
+      dots.forEach(d=>d.classList.remove('active'));
+      if(dots[i])dots[i].classList.add('active');
+    }
+  });
+});
+function si(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+
+/* ══ NO BUTTON ══ */
+const btnNo=document.createElement('button');
+btnNo.className='btn-no';btnNo.id='btnNo';btnNo.textContent='לא';
+document.body.appendChild(btnNo);
+function placeNo(){
+  const box=document.querySelector('.d-box');
+  if(!box)return;
+  const r=box.getBoundingClientRect();
+  btnNo.style.left=(r.left+r.width*.65)+'px';
+  btnNo.style.top=(r.bottom-60)+'px';
+}
+setTimeout(placeNo,600);
+function runAway(ex,ey){
+  const W=window.innerWidth,H=window.innerHeight;
+  const bw=btnNo.offsetWidth||120,bh=btnNo.offsetHeight||50;
+  let best={x:W/2,y:H/2,dist:0};
+  for(let i=0;i<40;i++){
+    const x=bw/2+Math.random()*(W-bw),y=bh/2+Math.random()*(H-bh);
+    const d=Math.hypot(x-ex,y-ey);
+    if(d>best.dist){best={x,y,dist:d};}
+  }
+  btnNo.style.left=best.x+'px';btnNo.style.top=best.y+'px';
+}
+btnNo.addEventListener('mousemove',e=>runAway(e.clientX,e.clientY));
+btnNo.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];runAway(t.clientX,t.clientY);},{passive:false});
+
+/* ══ FIREWORKS ══ */
+const fwHost=document.getElementById('fwHost');
+const fwCols=['#f5c518','#00c853','#e53935','#ff9800','#fff','#42a5f5','#ab47bc','#74ACDF','#CF1020'];
+function launchFW(x,y,n=20){
+  for(let i=0;i<n;i++){
+    const sp=document.createElement('div');sp.className='fw-sp';
+    sp.style.left=x+'px';sp.style.top=y+'px';
+    sp.style.background=fwCols[Math.floor(Math.random()*fwCols.length)];
+    const ang=Math.random()*Math.PI*2,dist=70+Math.random()*130;
+    sp.style.setProperty('--tx',Math.cos(ang)*dist+'px');
+    sp.style.setProperty('--ty',Math.sin(ang)*dist+'px');
+    fwHost.appendChild(sp);setTimeout(()=>sp.remove(),1000);
+  }
+}
+function bigConfetti(){
+  const cols=['#f5c518','#00c853','#e53935','#74ACDF','#fff','#ff9800','#ab47bc'];
+  for(let i=0;i<180;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');el.className='big-cp';
+      const sz=Math.random()*12+5;
+      el.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${Math.random()*2+1.5}s;animation-delay:${Math.random()*.5}s;`;
+      el.style.setProperty('--sy',`-${Math.random()*15+5}vh`);
+      el.style.setProperty('--rot',`${(Math.random()-.5)*720}deg`);
+      document.body.appendChild(el);setTimeout(()=>el.remove(),4000);
+    },i*18);
+  }
+}
+function randomFW(times=10,interval=280){
+  let c=0;const t=setInterval(()=>{
+    launchFW(Math.random()*window.innerWidth,Math.random()*window.innerHeight*.8,28);
+    if(++c>=times)clearInterval(t);
+  },interval);
+}
+
+/* ══ YES ══ */
+function handleYes(){
+  bigConfetti();randomFW(12,220);
+  document.getElementById('btnYes').style.display='none';
+  document.getElementById('btnPlane').style.display='none';
+  btnNo.style.display='none';
+  document.getElementById('yesResult').classList.add('show');
+  const box=document.querySelector('.d-box');
+  box.style.borderColor='rgba(0,200,83,.45)';
+  box.style.boxShadow='0 0 100px rgba(0,200,83,.2)';
+}
+
+/* ══ PLANE ══ */
+function handlePlane(e){
+  const btn=document.getElementById('btnPlane');
+  const r=btn.getBoundingClientRect();
+  const plane=document.createElement('div');
+  plane.className='plane-anim';
+  plane.style.left=(r.left+r.width/2)+'px';
+  plane.style.top=(r.top+r.height/2)+'px';
+  plane.textContent='🛫';
+  document.body.appendChild(plane);
+  setTimeout(()=>launchFW(r.left-window.innerWidth*.25,r.top-window.innerHeight*.25,18),500);
+  setTimeout(()=>launchFW(r.left-window.innerWidth*.45,r.top-window.innerHeight*.45,18),1000);
+  setTimeout(()=>{plane.remove();showTY();bigConfetti();randomFW(7,200);},2500);
+}
+function showTY(){document.getElementById('tyOverlay').classList.add('show');}
+function closeTY(){document.getElementById('tyOverlay').classList.remove('show');}
+
+/* ══ INITIAL REVEAL ══ */
+setTimeout(()=>{
+  document.querySelectorAll('.reveal,.reveal-l,.reveal-s').forEach(el=>{
+    if(el.getBoundingClientRect().top<window.innerHeight*.9)el.classList.add('visible');
+  });
+},200);
+</script>
+</body>
+</html>
